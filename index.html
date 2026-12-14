@@ -22,7 +22,7 @@
     input:focus, select:focus { outline: none; border-color: var(--accent); }
     button { padding: 8px 12px; border: none; border-radius: 6px; background: var(--text); color: #fff; font-size: 0.85rem; font-weight: 500; cursor: pointer; white-space: nowrap; }
     button:hover { opacity: 0.9; }
-    ul { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    ul { list-style: none; display: flex; display: flex; flex-direction: column; gap: 6px; }
     li { background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.9rem; }
     .task-left { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
     .task-text { word-break: break-word; }
@@ -50,9 +50,9 @@
     <section class="area-card">
       <div class="area-header"><span>📋 Tareas Generales</span><span class="badge" id="count-general">0</span></div>
       <div class="input-group">
-        <input type="text" id="input-general" placeholder="Nueva tarea..." onkeypress="if(event.key==='Enter') addTask('general')">
+        <input type="text" id="input-general" placeholder="Nueva tarea..." onkeydown="if(event.key==='Enter') addTask('general')">
         <select id="prio-general"><option value="alta">Alta</option><option value="media" selected>Media</option><option value="baja">Baja</option></select>
-        <button onclick="addTask('general')">Añadir</button>
+        <button type="button" onclick="addTask('general')">Añadir</button>
       </div>
       <ul id="list-general"></ul>
     </section>
@@ -60,9 +60,9 @@
     <section class="area-card">
       <div class="area-header"><span>💪 Fitness</span><span class="badge" id="count-fitness">0</span></div>
       <div class="input-group">
-        <input type="text" id="input-fitness" placeholder="Ej: Entrenar pierna..." onkeypress="if(event.key==='Enter') addTask('fitness')">
+        <input type="text" id="input-fitness" placeholder="Ej: Entrenar pierna..." onkeydown="if(event.key==='Enter') addTask('fitness')">
         <select id="prio-fitness"><option value="alta">Alta</option><option value="media" selected>Media</option><option value="baja">Baja</option></select>
-        <button onclick="addTask('fitness')">Añadir</button>
+        <button type="button" onclick="addTask('fitness')">Añadir</button>
       </div>
       <ul id="list-fitness"></ul>
     </section>
@@ -70,8 +70,8 @@
     <section class="area-card">
       <div class="area-header"><span>😴 Horas de Sueño</span><span class="badge" id="sleep-avg">Prom: 0h</span></div>
       <div class="input-group">
-        <input type="number" id="input-sleep" step="0.5" min="0" max="24" placeholder="Horas (ej: 7.5)" onkeypress="if(event.key==='Enter') addSleep()">
-        <button onclick="addSleep()">Registrar</button>
+        <input type="number" id="input-sleep" step="0.5" min="0" max="24" placeholder="Horas (ej: 7.5)" onkeydown="if(event.key==='Enter') addSleep()">
+        <button type="button" onclick="addSleep()">Registrar</button>
       </div>
       <div class="sleep-stats" id="sleep-summary">Sin registros recientes.</div>
       <ul id="list-sleep"></ul>
@@ -80,10 +80,17 @@
 
   <script>
     const prioWeight = { alta: 1, media: 2, baja: 3 };
-    let data = JSON.parse(localStorage.getItem('miPanelNotion')) || { general: [], fitness: [], sleep: [] };
+    let data = { general: [], fitness: [], sleep: [] };
+
+    try {
+      const saved = localStorage.getItem('miPanelNotion');
+      if (saved) data = JSON.parse(saved);
+    } catch (e) {}
 
     function saveData() {
-      localStorage.setItem('miPanelNotion', JSON.stringify(data));
+      try {
+        localStorage.setItem('miPanelNotion', JSON.stringify(data));
+      } catch (e) {}
       render();
     }
 
@@ -148,7 +155,7 @@
           '<input type="checkbox" ' + (task.done ? 'checked' : '') + ' onchange="toggleTask(\'' + area + '\',' + task.id + ')">' +
           '<span class="prio-tag prio-' + prio + '">' + prio + '</span>' +
           '<span class="task-text ' + (task.done ? 'completed' : '') + '">' + task.text + '</span>' +
-          '</div><button class="delete-btn" onclick="deleteTask(\'' + area + '\',' + task.id + ')">✕</button>';
+          '</div><button type="button" class="delete-btn" onclick="deleteTask(\'' + area + '\',' + task.id + ')">✕</button>';
         list.appendChild(li);
       });
     }
@@ -171,7 +178,7 @@
       data.sleep.slice(0, 7).forEach(entry => {
         const li = document.createElement('li');
         li.innerHTML = '<span>📅 ' + entry.date + ' — <strong>' + entry.hours + ' hrs</strong></span>' +
-          '<button class="delete-btn" onclick="deleteSleep(' + entry.id + ')">✕</button>';
+          '<button type="button" class="delete-btn" onclick="deleteSleep(' + entry.id + ')">✕</button>';
         list.appendChild(li);
       });
     }
